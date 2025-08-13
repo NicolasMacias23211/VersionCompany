@@ -3,6 +3,7 @@ package Version.Company.controllers;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,27 +24,58 @@ public class CompanyController {
     private CompanyService CompanyService;
 
     @GetMapping
-    public List<Company> listar() {
-        return CompanyService.listar();
+    public ResponseEntity<?> listar() {
+        try {
+            List<Company> companies = CompanyService.listar();
+            return ResponseEntity.ok(companies);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error al listar compañías: " + e.getMessage());
+        }
     }
 
     @GetMapping("/{id}")
-    public Company obtenerPorId(@PathVariable Integer id) {
-        return CompanyService.obtenerPorId(id);
+    public ResponseEntity<?> obtenerPorId(@PathVariable("id") Integer id) {
+        try {
+            Company company = CompanyService.obtenerPorId(id);
+            if (company == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(company);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error al obtener compañía: " + e.getMessage());
+        }
     }
 
     @PostMapping
-    public Company guardar(@RequestBody Company company) {
-        return CompanyService.guardar(company);
+    public ResponseEntity<?> guardar(@RequestBody Company company) {
+        try {
+            Company saved = CompanyService.guardar(company);
+            return ResponseEntity.ok(saved);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error al guardar compañía: " + e.getMessage());
+        }
     }
 
     @PutMapping("/{id}")
-    public Company actualizar(@PathVariable Integer id, @RequestBody Company company) {
-        return CompanyService.actualizar(id, company);
+    public ResponseEntity<?> actualizar(@PathVariable("id") Integer id, @RequestBody Company company) {
+        try {
+            Company updated = CompanyService.actualizar(id, company);
+            if (updated == null) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(updated);
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error al actualizar compañía: " + e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable Integer id) {
-        CompanyService.eliminar(id);
+    public ResponseEntity<?> eliminar(@PathVariable("id") Integer id) {
+        try {
+            CompanyService.eliminar(id);
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().body("Error al eliminar compañía: " + e.getMessage());
+        }
     }
 }
